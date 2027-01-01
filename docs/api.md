@@ -7,6 +7,8 @@ The catalog is a static, read-only snapshot of public repositories owned by
 
 ```http
 GET https://aisvn-data.github.io/catalog/api/v1/catalog.json
+GET https://aisvn-data.github.io/catalog/api/v1/contributions.json
+GET https://aisvn-data.github.io/catalog/api/v1/status.json
 ```
 
 The endpoint returns JSON and requires no authentication. The schema is
@@ -29,6 +31,10 @@ The top-level object includes:
 | `repositories` | Public repository records, newest-created first. |
 | `sources` | Status and provenance of source data. |
 
+`/api/v1/contributions.json` publishes yearly and monthly GitHub contribution
+totals, active days, and streaks. `/api/v1/status.json` publishes Pages build
+metadata, including the current release tag when available.
+
 Each repository record includes its name and GitHub URL, description, default
 branch, timestamps, size, stars, forks, open issues, primary language, license,
 topics, archive/fork/Pages flags, and default-branch commit count. The complete
@@ -47,7 +53,7 @@ curl -fsS https://aisvn-data.github.io/catalog/api/v1/catalog.json |
 - Repository metadata and commit counts are read from the GitHub REST API.
 - Commit counts refer to the current default branch. Empty repositories report
   zero commits.
-- The current builder does not fetch detailed language byte counts or release
-  versions; those fields are empty or `null`.
+- Release versions use the latest GitHub release tag, falling back to the
+  repository's most recent tag. Repositories without either remain `null`.
 - The published snapshot is refreshed monthly and on pushes to `main`. A
-  manual workflow run can also refresh it.
+  manual workflow run and version-tag push can also refresh it.

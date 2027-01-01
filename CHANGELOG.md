@@ -2,6 +2,17 @@
 
 Notable changes to this project are documented here.
 
+## [0.2.0] - 2027-01-01
+
+### Added
+
+- Published all-years contributions at `/api/v1/contributions.json`.
+- Published Pages build metadata at `/api/v1/status.json`, including the
+  version detected from the latest Git tag.
+- Populated repository version fields from the latest release or tag.
+- Triggered Pages deployment for version tags and fetched full Git history for
+  status metadata.
+
 ## [0.1.0] - 2027-01-01
 
 Initial release.
