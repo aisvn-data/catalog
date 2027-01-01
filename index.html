@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Public GitHub repositories owned by aisvn-data.">
+  <title>aisvn-data — GitHub repository catalog</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 16px/1.5 system-ui, sans-serif;
+      --bg: light-dark(#f6f8fa, #0d1117);
+      --panel: light-dark(#fff, #161b22);
+      --border: light-dark(#d0d7de, #30363d);
+      --text: light-dark(#1f2328, #e6edf3);
+      --muted: light-dark(#59636e, #9198a1);
+      --link: light-dark(#0969da, #58a6ff);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header, main, footer { max-width: 1080px; margin: auto; padding: 1.25rem; }
+    header { padding-top: 3rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    h2 { margin: 0; font-size: 1.1rem; }
+    a { color: var(--link); }
+    .muted, #status { color: var(--muted); }
+    .summary { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+    .summary span, .repo {
+      background: var(--panel); border: 1px solid var(--border); border-radius: .6rem;
+    }
+    .summary span { padding: .6rem .9rem; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 2rem 0 1rem; }
+    input { font: inherit; max-width: 100%; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--panel); color: var(--text); }
+    #repos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: .8rem; }
+    .repo { padding: 1rem; }
+    .repo h2 { overflow-wrap: anywhere; }
+    .repo p { margin: .55rem 0; }
+    .details { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .8rem; color: var(--muted); font-size: .9rem; }
+    footer { margin-top: 2rem; border-top: 1px solid var(--border); font-size: .9rem; }
+    @media (max-width: 520px) { .toolbar { align-items: stretch; flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>GitHub repository catalog</h1>
+    <p class="muted">Public repositories owned by <a href="https://github.com/aisvn-data">@aisvn-data</a>.</p>
+    <div class="summary" aria-label="Repository summary">
+      <span><strong id="repo-count">—</strong> public repositories</span>
+      <span><strong id="stars">—</strong> stars</span>
+      <span><strong id="commits">—</strong> default-branch commits</span>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <h2>Repositories</h2>
+      <label>
+        <span class="muted">Filter</span>
+        <input id="filter" type="search" placeholder="Search repositories" aria-label="Filter repositories">
+      </label>
+    </div>
+    <p id="status" role="status">Loading catalog…</p>
+    <div id="repos"></div>
+  </main>
+  <footer>
+    Data refreshes monthly. API: <a href="api/v1/catalog.json">catalog.json</a> ·
+    <a href="api/v1/openapi.yaml">OpenAPI 3.1</a>.
+  </footer>
+  <script>
+    const format = new Intl.NumberFormat();
+    const list = document.querySelector("#repos");
+    const status = document.querySelector("#status");
+    const filter = document.querySelector("#filter");
+    let repositories = [];
+
+    function render() {
+      const query = filter.value.trim().toLowerCase();
+      const matching = repositories.filter((repo) =>
+        `${repo.name} ${repo.description || ""} ${repo.primary_language || ""}`.toLowerCase().includes(query)
+      );
+      list.replaceChildren();
+      for (const repo of matching) {
+        const card = document.createElement("article");
+        card.className = "repo";
+        const heading = document.createElement("h2");
+        const link = document.createElement("a");
+        link.href = repo.html_url;
+        link.textContent = repo.name;
+        heading.append(link);
+        const description = document.createElement("p");
+        description.textContent = repo.description || "No description provided.";
+        description.className = "muted";
+        const details = document.createElement("div");
+        details.className = "details";
+        const values = [
+          repo.primary_language || "Language not set",
+          `${format.format(repo.stars)} stars`,
+          `${format.format(repo.forks)} forks`,
+          `${format.format(repo.commit_count)} commits`,
+          `Updated ${repo.updated_at ? new Date(repo.updated_at).toLocaleDateString() : "unknown"}`
+        ];
+        for (const value of values) {
+          const item = document.createElement("span");
+          item.textContent = value;
+          details.append(item);
+        }
+        card.append(heading, description, details);
+        list.append(card);
+      }
+      status.textContent = `${format.format(matching.length)} of ${format.format(repositories.length)} repositories`;
+    }
+
+    filter.addEventListener("input", render);
+    fetch("api/v1/catalog.json")
+      .then((response) => {
+        if (!response.ok) throw new Error(`Catalog request failed (${response.status})`);
+        return response.json();
+      })
+      .then((catalog) => {
+        repositories = catalog.repositories;
+        document.querySelector("#repo-count").textContent = format.format(catalog.summary.public_repositories);
+        document.querySelector("#stars").textContent = format.format(catalog.summary.total_stars);
+        document.querySelector("#commits").textContent = format.format(catalog.summary.total_commits_default_branch);
+        render();
+      })
+      .catch((error) => {
+        status.textContent = `Unable to load repository data: ${error.message}`;
+      });
+  </script>
+</body>
+</html>
