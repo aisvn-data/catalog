@@ -3,7 +3,6 @@ name: Build and deploy repository catalog
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   schedule:
     - cron: "0 5 1 * *"
   workflow_dispatch:

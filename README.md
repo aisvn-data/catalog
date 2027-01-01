@@ -54,9 +54,8 @@ the generated metadata, pass a cron expression with `--schedule-cron`.
 ## Deployment
 
 GitHub Actions builds and deploys the site to GitHub Pages when `main` changes,
-a `v*` release tag is pushed, monthly, or when manually triggered from the
-Actions tab. It generates catalog, contributions, and status JSON during each
-deployment.
+monthly, or when manually triggered from the Actions tab. It generates
+catalog, contributions, and status JSON during each deployment.
 
 ## Release history and license
 

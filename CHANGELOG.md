@@ -10,8 +10,8 @@ Notable changes to this project are documented here.
 - Published Pages build metadata at `/api/v1/status.json`, including the
   version detected from the latest Git tag.
 - Populated repository version fields from the latest release or tag.
-- Triggered Pages deployment for version tags and fetched full Git history for
-  status metadata.
+- Fetched full Git history for status metadata and deployed the version
+  identified by the latest tag.
 
 ## [0.1.0] - 2027-01-01
 

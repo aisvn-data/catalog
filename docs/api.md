@@ -56,4 +56,4 @@ curl -fsS https://aisvn-data.github.io/catalog/api/v1/catalog.json |
 - Release versions use the latest GitHub release tag, falling back to the
   repository's most recent tag. Repositories without either remain `null`.
 - The published snapshot is refreshed monthly and on pushes to `main`. A
-  manual workflow run and version-tag push can also refresh it.
+  manual workflow run can also refresh it.
