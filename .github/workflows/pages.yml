@@ -33,7 +33,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p _site
+          mkdir -p _site/api/v1
           cp index.html _site/index.html
           cp api/v1/openapi.yaml _site/api/v1/openapi.yaml
           python3 scripts/build_catalog.py \
