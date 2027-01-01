@@ -1,0 +1,16 @@
+# Changelog
+
+Notable changes to this project are documented here.
+
+## [0.1.0] - 2027-01-01
+
+Initial release.
+
+### Added
+
+- Browsable GitHub Pages catalog for public `aisvn-data` repositories.
+- Static Catalog API v1 JSON endpoint and OpenAPI 3.1 specification.
+- GitHub Actions workflow for monthly, push-triggered, and manual publication.
+- Python standard-library builder for repository metadata and default-branch
+  commit counts.
+- Project and API documentation.
